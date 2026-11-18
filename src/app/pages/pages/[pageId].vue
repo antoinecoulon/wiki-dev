@@ -203,6 +203,15 @@ let pickerView: EditorView | undefined
 // Contenu copié ou déplacé depuis l'éditeur (data-pm-slice) : le navigateur y joint l'image
 // comme fichier ; on laisse ProseMirror faire, sinon l'image serait réuploadée
 const editorProps = {
+  // Liens : UEditor désactive l'ouverture au clic (page toujours éditable).
+  // Ctrl/Cmd+clic sur ordinateur, simple toucher sur écran tactile.
+  handleClick(view: EditorView, _pos: number, event: MouseEvent) {
+    const link = (event.target as HTMLElement | null)?.closest('a')
+    if (!link?.href || !view.dom.contains(link)) return false
+    if (!event.ctrlKey && !event.metaKey && !window.matchMedia('(pointer: coarse)').matches) return false
+    window.open(link.href, '_blank', 'noopener')
+    return true
+  },
   handlePaste(view: EditorView, event: ClipboardEvent) {
     const files = Array.from(event.clipboardData?.files ?? [])
     if (!files.length || event.clipboardData?.getData('text/html').includes('data-pm-slice')) return false
