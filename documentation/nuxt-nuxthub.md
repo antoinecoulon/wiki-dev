@@ -978,6 +978,7 @@ export default defineEventHandler((event) => {
 ```
 
 - **Jeton** : `randomBytes(32).toString('base64url')`, seul son SHA-256 est en variable d'environnement (`NUXT_MCP_TOKEN_HASH` → `runtimeConfig.mcpTokenHash`). Pour un jeton aléatoire, SHA-256 suffit ; scrypt (fait pour les mots de passe) coûterait ~100 ms par appel.
+- **Plusieurs postes** (perso, pro) : un jeton par poste, hash séparés par des virgules dans la même variable ; on compare le hash reçu à chacun (`split(',').some(...)`). Révoquer un poste = retirer son hash et redéployer.
 - **Côté Claude Code** (scope user : disponible dans tous les repos) :
   `claude mcp add --scope user --transport http mon-app https://mon-app.vercel.app/mcp --header "Authorization: Bearer <jeton>"`
 - Une erreur levée dans un outil revient au modèle comme résultat `isError` avec son message : écrire des messages actionnables.

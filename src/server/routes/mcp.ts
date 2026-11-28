@@ -7,12 +7,15 @@ import { buildMcpServer } from '../mcp/tools'
 const handler = createMcpHandler(() => buildMcpServer())
 
 // Jeton aléatoire de 32 octets : un SHA-256 suffit (pas de mot de passe à protéger d'une attaque par dictionnaire)
-function isValidToken(header: string | undefined, expectedHash: string) {
+// Un jeton par poste (perso, pro) : hash séparés par des virgules, révocables un par un
+function isValidToken(header: string | undefined, expectedHashes: string) {
   const token = header?.match(/^Bearer (.+)$/)?.[1]
-  if (!token || !expectedHash) return false
+  if (!token) return false
   const hash = createHash('sha256').update(token).digest()
-  const expected = Buffer.from(expectedHash, 'hex')
-  return hash.length === expected.length && timingSafeEqual(hash, expected)
+  return expectedHashes.split(',').some((expectedHash) => {
+    const expected = Buffer.from(expectedHash.trim(), 'hex')
+    return hash.length === expected.length && timingSafeEqual(hash, expected)
+  })
 }
 
 export default defineEventHandler((event) => {
